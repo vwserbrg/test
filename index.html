@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html >
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tower Defense</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+
+
+
+
+
+
+
+
+
+
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="game-wrap">
+  <div id="loadingScreen">
+    <div class="loading-content">
+      <div class="loading-title">TOWER DEFENSE</div>
+      <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+      <div class="loading-hint" id="loadingHint">Загрузка...</div>
+    </div>
+  </div>
+  <div id="topbar">
+    <div class="money">💰 <span id="money">650</span></div>
+    <div class="hp">❤️ <span id="hp">20</span></div>
+    <div>🌊 Раунд <span id="round">1</span></div>
+    <div title="До смены карты">🗺️ <span id="mapTimer">--:--:--</span></div>
+  </div>
+  <div id="goldRewardStack" class="gold-reward-stack"></div>
+  <div id="canvas-wrap">
+    <div id="topRightBtns">
+      <button id="accountBtn" class="icon-btn" title="Регистрация">👤</button>
+      <button id="dailyLoginBtn" class="icon-btn" title="Ежедневный вход">📅<span class="daily-dot" id="dailyLoginDot" style="display:none"></span></button>
+      <button id="statsBtn" class="icon-btn" title="Статистика">📊</button>
+      <button id="shopBtn" class="icon-btn" title="Магазин">💎</button>
+      <button id="leaderboardBtn" class="icon-btn" title="Лидерборд">🏆</button>
+      <button id="ownTacticBtn" class="icon-btn" title="Тактика последнего забега" style="display:none;">📸</button>
+      <button id="adminBtn" class="icon-btn" title="Админ-панель" style="display:none !important;visibility:hidden;position:absolute;width:0;height:0;pointer-events:none;">🛠️</button>
+      <button id="storageBtn" class="icon-btn" title="Хранилище башен">📦</button>
+      <button id="techBtn" class="icon-btn" title="Древо технологий">🌳</button>
+    </div>
+    <div id="towerPanel"></div>
+    <button id="buffMenuBtn" class="icon-btn" title="Баффы" style="position:absolute;left:8px;top:8px;z-index:20;width:44px;height:34px;">★ <span id="buffCount">0</span></button>
+    <div id="buffModal">
+      <div id="buffBox">
+        <div class="buff-head">Награда за 10-ю волну</div>
+        <div class="buff-sub">Выбери один усилок. Он действует до конца этой игры.</div>
+        <div id="buffCards" class="buff-cards"></div>
+      </div>
+    </div>
+    <div id="buffMenuModal">
+      <div id="buffMenuBox">
+        <div class="buff-head" style="font-size:17px;">Активные баффы</div>
+        <div class="buff-sub">Усилки сохраняются только в текущем забеге.</div>
+        <div id="buffList"></div>
+        <button id="buffMenuClose" style="width:100%;margin-top:8px;padding:8px;border:0;border-radius:7px;background:#333;color:#fff;font-weight:bold;">Закрыть</button>
+      </div>
+    </div>
+    <div id="dragGhost"></div>
+    <div id="confirmModal">
+      <div id="confirmBox">
+        <div id="confirmText"></div>
+        <div class="confirm-btns">
+          <button id="confirmCancel">Отмена</button>
+          <button id="confirmOk">Улучшить</button>
+        </div>
+      </div>
+    </div>
+    <div id="lbModal">
+      <div id="lbBox">
+        <div class="lb-head">🏆 Глобальный рейтинг <span class="tp-close" id="lbClose">✕</span></div>
+        <div class="lb-tabs">
+          <button class="lb-tab active" data-board="waves">🌊 Общий</button>
+          <button class="lb-tab lb-period-tab" data-board="daily">📅 День</button>
+          <button class="lb-tab" data-board="weekly">🗓️ Неделя</button>
+          <button class="lb-tab" data-board="kills">🧟 Убийства</button>
+        </div>
+        <div id="lbStatus"></div>
+        <div id="lbRewardHelpSlot"></div>
+        <div id="lbPeriodTimer" class="lb-period-timer" style="display:none"></div>
+        <div id="lbPodium" class="lb-podium"></div>
+        <div id="lbList"></div>
+        <div id="lbMyPlace" class="lb-my-place"></div>
+      </div>
+    </div>
+<div id="dailyLoginModal"><div id="dailyLoginBox"><div class="daily-login-head">📅 Ежедневный вход <button id="dailyLoginClose" class="daily-login-close">✕</button></div><div class="daily-login-sub">Не пропускай дни: награда растёт, а серия открывает постоянный усилитель.</div><div id="dailyLoginReward" class="daily-login-reward"></div><div id="dailyCalendar" class="daily-calendar"></div><div id="dailyBooster" class="daily-booster"></div><div id="dailyStreak" class="daily-streak"></div><button id="dailyClaimBtn" class="daily-claim-btn">Получить награду</button></div></div>
+<div id="ownTacticModal">
+  <div class="own-tactic-box">
+    <div class="own-tactic-head"><span>📸 Тактика этого забега</span><button id="ownTacticClose" class="other-profile-close">✕</button></div>
+    <div id="ownTacticMeta" class="own-tactic-meta">Скриншот последней сохранённой расстановки</div>
+    <img id="ownTacticImage" class="own-tactic-shot" alt="Скриншот моей тактики">
+  </div>
+</div>
+<div id="otherPlayerModal" class="other-profile-modal">
+  <div class="other-profile-box">
+    <div class="other-profile-head">
+      <div id="otherPlayerAvatar" class="avatar-circle sm other-profile-avatar frame-none"></div>
+      <div><div id="otherPlayerName" class="other-profile-name">Игрок</div><div id="otherPlayerTitle" class="other-profile-title"></div></div>
+      <button id="otherPlayerClose" class="other-profile-close">✕</button>
+    </div>
+    <div id="otherPlayerStats" class="other-profile-stats"></div>
+    <button id="otherPlayerBest" class="other-profile-best">
+      <strong>🏆 Лучшая волна</strong>
+      <small>Открыть тактику игрока</small>
+    </button>
+    <div id="otherPlayerTactic" style="display:none"></div>
+    <div id="otherPlayerTacticNote" class="other-tactic-note">Тактика открывается за 💎 100.</div>
+  </div>
+</div>
+<div id="otherTacticViewModal" class="other-tactic-view-modal">
+  <div class="other-tactic-view-box">
+    <div class="other-tactic-view-head"><span id="otherTacticViewTitle">📸 Тактика игрока</span><button id="otherTacticViewClose" class="other-tactic-view-close">✕</button></div>
+    <div id="otherTacticViewMeta" class="own-tactic-meta">Скриншот рекордного забега</div>
+    <div class="other-tactic-shot-wrap"><img id="otherTacticViewImage" class="other-tactic-shot-full" alt="Скриншот тактики игрока"></div>
+    <div id="otherTacticViewTowers" class="other-tactic-towers"></div>
+  </div>
+</div>
+<div id="techModal" class="custom-modal"><div class="custom-box"><div class="custom-head">🌳 Древо технологий <span class="tp-close" id="techClose">✕</span></div><div class="stars-line">⭐ <b id="techStarCount">0</b></div><div id="techContent"></div></div></div>
+    <div id="storageModal" class="custom-modal"><div class="custom-box"><div class="custom-head">📦 Хранилище башен <span class="tp-close" id="storageClose">✕</span></div><div class="stars-line">Можно играть только <b>5 башнями</b> одновременно</div><div id="storageContent"></div></div></div>
+    <div id="statsModal" class="stats-modal">
+      <div id="statsBox" class="stats-box">
+        <div class="auth-head">📊 Статистика <span class="tp-close" id="statsClose">✕</span></div>
+        <div id="statsContent"></div>
+        <button id="statsCloseBtn" style="width:100%;margin-top:10px;padding:8px;border:0;border-radius:7px;background:#333;color:#fff;font-weight:bold;">Закрыть</button>
+      </div>
+    </div>
+    <div id="authModal">
+      <div id="authBox">
+        <div class="auth-head">👤 Аккаунт <span class="tp-close" id="authClose">✕</span></div>
+        <div id="authCurrent" class="auth-current" style="display:none;"></div>
+        <div id="authTabs" class="auth-tabs">
+          <button id="authTabLogin" class="auth-tab active">Войти</button>
+          <button id="authTabRegister" class="auth-tab">Зарегистрироваться</button>
+        </div>
+        <div class="auth-field" id="authNameField">
+          <label for="authNameInput">Ник (только английские буквы/цифры)</label>
+          <input type="text" id="authNameInput" placeholder="Player123" maxlength="20" autocomplete="off">
+          <div class="auth-hint" id="authNameHint">3–20 символов: A-Z, a-z, 0-9, _ (без пробелов и кириллицы)</div>
+        </div>
+        <div class="auth-field" id="authPasswordField">
+          <label for="authPasswordInput" id="authPasswordLabel">Пароль</label>
+          <input type="password" id="authPasswordInput" placeholder="••••••" maxlength="40" autocomplete="current-password">
+        </div>
+        <div class="auth-field" id="authPassword2Field" style="display:none;">
+          <label for="authPassword2Input">Повторите пароль</label>
+          <input type="password" id="authPassword2Input" placeholder="••••••" maxlength="40" autocomplete="new-password">
+        </div>
+        <div id="authError"></div>
+        <div id="authStatus"></div>
+        <div class="auth-btns">
+          <button id="authCancelBtn">Отмена</button>
+          <button id="authLogoutBtn" style="display:none;">Выйти</button>
+          <button id="authSubmitBtn">Войти</button>
+        </div>
+      </div>
+    </div>
+    <div id="profileModal">
+      <div id="profileBox">
+        <div class="profile-head">👤 Профиль <span class="tp-close" id="profileClose">✕</span></div>
+        <div class="profile-top">
+          <div class="avatar-circle sm frame-none" id="profileAvatarPreview"></div>
+          <div class="profile-info">
+            <div class="profile-nick-preview nc-white" id="profileNickPreview"></div>
+            <div class="profile-title-preview" id="profileTitlePreview"></div>
+          </div>
+          <div class="profile-diamonds" id="profileDiamonds">💎 0</div>
+        </div>
+        <div class="profile-tabs">
+          <button class="profile-tab active" data-tab="avatar">Аватар</button>
+          <button class="profile-tab" data-tab="frame">Рамка</button>
+          <button class="profile-tab" data-tab="color">Цвет ника</button>
+          <button class="profile-tab" data-tab="ach">Достижения</button>
+        </div>
+        <div id="profileTabContent"></div>
+        <div class="profile-footer-btns">
+          <button id="profileLogoutBtn">Выйти</button>
+          <button id="profileCloseBtn">Закрыть</button>
+        </div>
+      </div>
+    </div>
+    <div id="shopModal">
+
+      <div id="shopBox">
+        <div class="shop-head">🛒 Магазин <span class="tp-close" id="shopClose">✕</span></div>
+        <div class="shop-sub">Пополните счёт, чтобы покупать рамки, цвета ника и другую косметику</div>
+
+        
+        <div class="stars-shop-section">
+          <div class="stars-shop-title">⭐ Магазин звёзд</div>
+          <div class="stars-shop-sub">Базовая цена: <b>1 ⭐ = 0,10 ₽</b></div>
+          <div class="stars-shop-grid">
+            <div class="stars-shop-pack">
+              <div class="stars-shop-amount">⭐ 10</div>
+              <div class="stars-shop-price">1 ₽</div>
+              <div class="stars-shop-per">0,10 ₽/⭐</div>
+              <button class="stars-buy-btn" data-stars="10" data-price="1">Купить</button>
+            </div>
+
+            <div class="stars-shop-pack">
+              <div class="stars-shop-amount">⭐ 100</div>
+              <div class="stars-shop-price">10 ₽</div>
+              <div class="stars-shop-per">0,10 ₽/⭐</div>
+              <button class="stars-buy-btn" data-stars="100" data-price="10">Купить</button>
+            </div>
+
+            <div class="stars-shop-pack">
+              <div class="stars-shop-amount">⭐ 500</div>
+              <div class="stars-shop-price">45 ₽</div>
+              <div class="stars-shop-per">0,09 ₽/⭐</div>
+              <div class="stars-shop-bonus">−10%</div>
+              <button class="stars-buy-btn" data-stars="500" data-price="45">Купить</button>
+            </div>
+
+            <div class="stars-shop-pack">
+              <div class="stars-shop-amount">⭐ 1 000</div>
+              <div class="stars-shop-price">80 ₽</div>
+              <div class="stars-shop-per">0,08 ₽/⭐</div>
+              <div class="stars-shop-bonus">−20%</div>
+              <button class="stars-buy-btn" data-stars="1000" data-price="80">Купить</button>
+            </div>
+
+            <div class="stars-shop-pack">
+              <div class="stars-shop-amount">⭐ 3 500</div>
+              <div class="stars-shop-price">245 ₽</div>
+              <div class="stars-shop-per">0,07 ₽/⭐</div>
+              <div class="stars-shop-bonus">−30%</div>
+              <button class="stars-buy-btn" data-stars="3500" data-price="245">Купить</button>
+            </div>
+
+            <div class="stars-shop-pack hot">
+              <div class="stars-shop-badge">ЛУЧШАЯ ЦЕНА</div>
+              <div class="stars-shop-amount">⭐ 10 000</div>
+              <div class="stars-shop-price">600 ₽</div>
+              <div class="stars-shop-per">0,06 ₽/⭐</div>
+              <div class="stars-shop-bonus">−40%</div>
+              <button class="stars-buy-btn" data-stars="10000" data-price="600">Купить</button>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="diamond-grid">
+          <div class="diamond-pack">
+            <div class="dp-amount">💎 10</div>
+            <div class="dp-bonus">&nbsp;</div>
+            <div class="dp-price">25 ₽</div>
+            <div class="dp-per-unit">2,50 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="10" data-price="25">Купить</button>
+          </div>
+          <div class="diamond-pack">
+            <div class="dp-amount">💎 30</div>
+            <div class="dp-bonus">&nbsp;</div>
+            <div class="dp-price">66 ₽</div>
+            <div class="dp-per-unit">2,20 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="30" data-price="66">Купить</button>
+          </div>
+          <div class="diamond-pack hot">
+            <div class="dp-badge">🔥 Акция</div>
+            <div class="dp-amount">💎 50</div>
+            <div class="dp-bonus">Базовая цена</div>
+            <div class="dp-price">100 ₽</div>
+            <div class="dp-per-unit">2,00 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="50" data-price="100">Купить</button>
+          </div>
+          <div class="diamond-pack">
+            <div class="dp-badge">-10%</div>
+            <div class="dp-amount">💎 100</div>
+            <div class="dp-bonus">+10 бонус</div>
+            <div class="dp-old-price">200 ₽</div>
+            <div class="dp-price">179 ₽</div>
+            <div class="dp-per-unit">≈1.79 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="100" data-price="179">Купить</button>
+          </div>
+          <div class="diamond-pack best">
+            <div class="dp-badge gold">⭐ Хит</div>
+            <div class="dp-amount">💎 250</div>
+            <div class="dp-bonus">+40 бонус</div>
+            <div class="dp-old-price">500 ₽</div>
+            <div class="dp-price">399 ₽</div>
+            <div class="dp-per-unit">≈1.6 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="250" data-price="399">Купить</button>
+          </div>
+          <div class="diamond-pack">
+            <div class="dp-badge gold">👑 Макси</div>
+            <div class="dp-amount">💎 500</div>
+            <div class="dp-bonus">+100 бонус</div>
+            <div class="dp-old-price">1000 ₽</div>
+            <div class="dp-price">749 ₽</div>
+            <div class="dp-per-unit">≈1.5 ₽/шт</div>
+            <button class="dp-buy-btn" data-pack="500" data-price="749">Купить</button>
+          </div>
+        </div>
+        <div class="shop-note">Витрина пока в демо-режиме — оплата подключится позже. Базовая цена: 💎1 = 2 ₽.</div>
+      </div>
+    </div>
+    <div id="adminModal">
+      <div id="adminBox">
+        <div class="auth-head">🛠️ Админ-панель <span class="tp-close" id="adminClose">✕</span></div>
+        <div id="adminPassStep">
+          <div class="auth-field">
+            <label for="adminPassInput">Пароль администратора</label>
+            <input type="password" id="adminPassInput" placeholder="••••••" autocomplete="off">
+          </div>
+          <div id="adminPassError" style="font-size:12px;color:#ff8a80;min-height:15px;margin-bottom:8px;"></div>
+          <div class="auth-btns">
+            <button id="adminPassCancelBtn" style="flex:1;padding:9px 0;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px;background:#333;color:#ccc;">Отмена</button>
+            <button id="adminPassSubmitBtn" style="flex:1;padding:9px 0;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px;background:#4caf50;color:#fff;">Войти</button>
+          </div>
+        </div>
+        <div id="adminPanelStep" style="display:none;">
+          <div class="auth-field">
+            <label for="adminNickInput">Ник игрока</label>
+            <input type="text" id="adminNickInput" placeholder="Player123" maxlength="20" autocomplete="off">
+          </div>
+          <div class="auth-field">
+            <label for="adminAmountInput">Количество алмазов</label>
+            <input type="number" id="adminAmountInput" placeholder="50" step="1">
+          </div>
+          <div class="auth-field">
+            <label for="adminPrefixSelect">Префикс игрока</label>
+            <select id="adminPrefixSelect" style="width:100%;padding:8px 9px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;font-size:14px;">
+              <option value="">Без префикса</option><option value="creator">Создатель</option><option value="tester">Тестировщик</option>
+            </select>
+          </div>
+          <div class="auth-btns" style="margin-bottom:8px;">
+            <button id="adminPrefixBtn" style="flex:1;padding:9px 0;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px;background:#42a5f5;color:#fff;">Сохранить префикс</button>
+          </div>
+          <button id="adminResetAllStatsBtn" style="width:100%;padding:9px 0;border-radius:6px;border:1px solid #ef9a9a;font-weight:bold;cursor:pointer;font-size:13px;background:#c62828;color:#fff;margin-bottom:8px;">⚠️ Сбросить статистику ВСЕМ игрокам</button>
+          <div id="adminActionStatus" style="font-size:12px;color:#ffd54f;min-height:15px;margin-bottom:8px;"></div>
+          <div class="auth-btns">
+            <button id="adminCloseBtn" style="flex:1;padding:9px 0;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px;background:#333;color:#ccc;">Закрыть</button>
+            <button id="adminGiveBtn" style="flex:1;padding:9px 0;border-radius:6px;border:none;font-weight:bold;cursor:pointer;font-size:13px;background:#4caf50;color:#fff;">Выдать 💎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
+    <div id="cosmeticToast" class="cosmetic-toast" style="display:none;"></div>
+    <canvas id="game" width="420" height="620"></canvas>
+  </div>
+  <div id="controls">
+    <span class="hint">Тап по башне = меню, зажми и тащи башню снизу — постройка</span>
+    <button id="speedBtn">x1</button>
+    <button id="pauseBtn">⏸</button>
+    <button id="bottomAdminBtn" title="Админ-панель" style="display:none;">🛠️ Админ</button><button id="fullscreenBtn" title="Полноэкранный режим">⛶ Экран</button>
+    <button id="autoWaveBtn" title="Авто-волны">🔁 Авто</button><button id="settingsBtn" title="Настройки">⚙️</button>
+    <span id="waveStreak" aria-hidden="true" style="display:none!important"></span><button id="waveBtn">Начать волну ▶</button>
+  </div>
+  <div id="bottombar">
+    <div class="tower-btn" data-type="archer">
+      <div class="tower-icon">🏹</div>Лучник<span class="cost">100</span>
+    </div>
+    <div class="tower-btn" data-type="cannon">
+      <div class="tower-icon">💣</div>Пушка<span class="cost">200</span>
+    </div>
+    <div class="tower-btn" data-type="ice">
+      <div class="tower-icon">❄️</div>Лёд<span class="cost">250</span>
+    </div>
+    <div class="tower-btn" data-type="laser">
+      <div class="tower-icon">⚡</div>Лазер<span class="cost">400</span>
+    </div>
+    <div class="tower-btn" data-type="balloon">
+      <div class="tower-icon">🎈</div>Воздушный шар<span class="cost">360</span>
+    </div>
+  </div>
+  <div id="msg">
+    <div id="msgText"></div>
+    <button id="msgBtn">Заново</button>
+  </div>
+  <script src="js/01-inline.js"></script>
+<div id="settingsModal" class="settings-modal">
+    <div id="settingsBox" class="settings-box">
+      <div class="settings-head"><b>⚙️ Настройки</b><button id="settingsClose">✕</button></div>
+      <div class="settings-section"><div class="settings-label">🎵 Музыка</div><div class="settings-row"><button id="musicToggle" type="button">Музыка: ВЫКЛ</button><button id="musicMenuBtn" type="button">Выбор музыки</button></div><div class="music-volume-row"><label for="musicVolume">Громкость: <b id="musicVolumeValue">75%</b></label><input id="musicVolume" type="range" min="0" max="100" step="1" value="75"></div><div id="musicMenu" class="music-menu" style="display:none"></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="js/02-inline.js"></script>
+<script src="js/03-inline.js"></script>
+<script src="js/04-inline.js"></script><script src="js/05-inline.js"></script>
+<script src="js/06-inline.js"></script>
+</body>
+</html>
+
